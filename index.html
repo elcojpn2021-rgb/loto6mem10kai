@@ -280,6 +280,7 @@
   }
   .high-prob .set-group-title { color: var(--green); }
   .monthly-pick .set-group-title { color: var(--blue); }
+  .unseen-pattern .set-group-title { color: var(--gold); }
 
   .prediction-row {
     background: var(--surface);
@@ -367,83 +368,6 @@
     margin-bottom: 16px;
   }
 
-  /* ===== STAT BADGES ===== */
-  .row-left {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    min-width: 56px;
-  }
-  .row-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .stat-badge {
-    display: inline-block;
-    font-size: 10px;
-    padding: 2px 6px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--muted);
-    white-space: nowrap;
-    letter-spacing: 0.03em;
-  }
-  .role-badge {
-    font-weight: 700;
-    font-size: 10px;
-  }
-
-  /* ===== BONUS BALL ===== */
-  .ball-bonus       { background: radial-gradient(circle at 38% 35%, #e91e8c, #8b0f55); color: #fff; }
-  .ball-bonus-hidden{ background: radial-gradient(circle at 38% 35%, #b39ddb, #512da8); color: #fff; }
-  .ball-bonus-month { background: radial-gradient(circle at 38% 35%, #f06292, #ad1457); color: #fff; }
-  .ball-bonus-pick  { background: radial-gradient(circle at 38% 35%, #e91e8c, #8b0f55); color: #fff; box-shadow: 0 0 10px rgba(233,30,140,0.5); }
-
-  .bonus-separator {
-    display: flex;
-    align-items: center;
-    color: var(--muted);
-    font-size: 18px;
-    padding: 0 2px;
-  }
-
-  .bonus-analysis-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid #e91e8c;
-    border-radius: 8px;
-    padding: 18px 20px;
-  }
-
-  .bonus-stat-grid {
-    display: flex;
-    gap: 24px;
-    margin-bottom: 14px;
-    flex-wrap: wrap;
-  }
-
-  .bonus-stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .bs-label {
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.05em;
-  }
-
-  .bonus-comment {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.7;
-    border-top: 1px solid var(--border);
-    padding-top: 12px;
-  }
-
   /* ===== FOOTER NOTE ===== */
   .disclaimer {
     margin-top: 48px;
@@ -502,23 +426,7 @@
 
   <!-- ACCESS KEY CARD -->
   <div class="upload-card" id="keyCard">
-
-    <!-- 無料お試し -->
-    <div id="trialSection" style="margin-bottom:20px;">
-      <div class="section-label">まずは無料でお試し</div>
-      <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">
-        アクセスキーをお持ちでない方も、まずは1回だけ無料で全機能をお試しいただけます。
-      </p>
-      <button id="btnTrial"
-        style="width:100%; padding:12px; background:var(--green); color:#0D1B2A; border:none;
-               border-radius:8px; font-weight:bold; cursor:pointer; font-size:14px;">
-        🎁 無料で1回お試しする
-      </button>
-      <div id="trialStatus" style="font-size:13px; min-height:20px; margin-top:10px;"></div>
-      <hr style="border:none; border-top:1px solid var(--border); margin:20px 0 0;">
-    </div>
-
-    <div class="section-label" style="margin-top:20px;">アクセスキー認証</div>
+    <div class="section-label">アクセスキー認証</div>
 
     <!-- ステップ1: クーポンでキー発行 -->
     <div id="step1">
@@ -587,7 +495,7 @@
       <button class="btn-run" id="btnRun" disabled>予測を実行</button>
     </div>
     <div id="remainingBox" style="display:none; margin-top:12px; text-align:center;
-         font-size:13px; color:var(--gold);">残り利用回数: <strong id="remainingCount">-</strong> 回</div>
+         font-size:13px; color:var(--gold);">今月の残り利用回数: <strong id="remainingCount">-</strong> 回</div>
   </div>
 
   <!-- STATUS -->
@@ -613,12 +521,6 @@
     <!-- パターンチップ -->
     <div class="patterns-grid" id="patternsGrid"></div>
 
-    <!-- ボーナス数字分析 -->
-    <div id="bonusSection" style="display:none; margin-bottom:32px;">
-      <div class="section-label">ボーナス数字分析</div>
-      <div id="bonusAnalysisBox" class="bonus-analysis-box"></div>
-    </div>
-
     <!-- 高確率予測 -->
     <div class="set-group high-prob">
       <div class="set-group-title">高確率予測 — 統計的に出現しやすい組合せ</div>
@@ -629,6 +531,12 @@
     <div class="set-group monthly-pick">
       <div class="set-group-title">当月頻出予測 — この月に多く出る数字の組合せ</div>
       <div id="monthlyPickSets"></div>
+    </div>
+
+    <!-- 未出現パターン予測 -->
+    <div class="set-group unseen-pattern" id="unseenGroup" style="display:none;">
+      <div class="set-group-title">未出現パターン予測 — 過去に一度も出ていない特徴を持つ組合せ</div>
+      <div id="unseenSets"></div>
     </div>
 
     <!-- PDFボタン -->
@@ -648,70 +556,6 @@ const WORKER_URL = 'https://loto6mem10kai.elcojpn2021.workers.dev/';
 
 let parsedDraws = [];
 let accessKey = '';
-
-// ========================================
-// 無料お試し（1回のみ）
-// ========================================
-const TRIAL_FLAG = 'loto6_trial_used';
-
-function isTrialUsed() {
-  return localStorage.getItem(TRIAL_FLAG) === 'true'
-      || document.cookie.includes(`${TRIAL_FLAG}=true`);
-}
-
-function markTrialUsed() {
-  localStorage.setItem(TRIAL_FLAG, 'true');
-  document.cookie = `${TRIAL_FLAG}=true; max-age=31536000; path=/`;
-}
-
-function renderTrialSection() {
-  const trialSection = document.getElementById('trialSection');
-  const trialStatus = document.getElementById('trialStatus');
-  const btnTrial = document.getElementById('btnTrial');
-  if (isTrialUsed()) {
-    btnTrial.disabled = true;
-    btnTrial.style.opacity = '0.4';
-    btnTrial.style.cursor = 'not-allowed';
-    trialStatus.style.color = 'var(--muted)';
-    trialStatus.textContent = '無料お試しはご利用済みです。継続利用にはアクセスキーが必要です。';
-  }
-}
-renderTrialSection();
-
-document.getElementById('btnTrial').addEventListener('click', async () => {
-  const trialStatus = document.getElementById('trialStatus');
-  if (isTrialUsed()) return;
-
-  trialStatus.style.color = 'var(--muted)';
-  trialStatus.textContent = '準備中...';
-
-  try {
-    const res = await fetch(WORKER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'trial_key' })
-    });
-    const data = await res.json();
-    if (data.success) {
-      accessKey = data.access_key;
-      markTrialUsed();
-      renderTrialSection();
-      trialStatus.style.color = '#2ecc71';
-      trialStatus.textContent = '✅ お試し準備ができました！下でCSVを読み込んで予測を実行できます。';
-
-      document.getElementById('mainCard').style.display = 'block';
-      document.getElementById('remainingBox').style.display = 'block';
-      document.getElementById('remainingBox').innerHTML =
-        `お試し残り利用回数: <strong id="remainingCount">1</strong> 回`;
-    } else {
-      trialStatus.style.color = '#e74c3c';
-      trialStatus.textContent = '❌ ' + (data.error || 'エラーが発生しました。');
-    }
-  } catch (e) {
-    trialStatus.style.color = '#e74c3c';
-    trialStatus.textContent = '通信エラー: ' + e.message;
-  }
-});
 
 // ========================================
 // クーポンでアクセスキー発行
@@ -764,12 +608,14 @@ document.getElementById('btnVerifyKey').addEventListener('click', async () => {
     const data = await res.json();
     if (data.valid) {
       accessKey = input;
-      keyStatus.textContent = `✅ 認証成功！残り利用回数: ${data.remaining} 回`;
+      const typeLabel = data.type === 'total' ? 'トータル残り' : '今月の残り';
+      keyStatus.textContent = `✅ 認証成功！${typeLabel}利用回数: ${data.remaining} 回`;
       keyStatus.style.color = '#2ecc71';
       document.getElementById('mainCard').style.display = 'block';
       document.getElementById('remainingBox').style.display = 'block';
+      const remainingLabel = data.type === 'total' ? 'トータル残り' : '今月の残り';
       document.getElementById('remainingBox').innerHTML =
-        `残り利用回数: <strong id="remainingCount">${data.remaining}</strong> 回`;
+        `${remainingLabel}利用回数: <strong id="remainingCount">${data.remaining}</strong> 回`;
     } else {
       keyStatus.textContent = '❌ ' + (data.error || 'キーが無効です。');
       keyStatus.style.color = '#e74c3c';
@@ -896,23 +742,9 @@ function parseCSVLines(lines) {
   const draws = [];
   for (const line of lines) {
     const cols = line.split(',').map(c => c.trim().replace(/"/g,''));
-    // 日付を抽出
-    let date = null;
-    for (const col of cols) {
-      const m = col.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
-      if (m) {
-        date = `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
-        break;
-      }
-    }
     const nums = cols.map(c => parseInt(c, 10)).filter(n => n >= 1 && n <= 43);
     if (nums.length >= 6) {
-      // ★ dateプロパティを付与した配列として保存
-      const arr = nums.slice(0, 6).sort((a,b)=>a-b);
-      arr.date = date;
-      // ★ ボーナス数字（7列目、本数字と重複しないもの）
-      arr.bonus = nums.length >= 7 ? nums[6] : null;
-      draws.push(arr);
+      draws.push(nums.slice(0, 6).sort((a,b)=>a-b));
     }
   }
   return draws;
@@ -942,7 +774,7 @@ async function runPrediction() {
     const response = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, access_key: accessKey })
+      body: JSON.stringify({ prompt, access_key: accessKey, draws: parsedDraws })
     });
 
     if (!response.ok) {
@@ -970,142 +802,14 @@ async function runPrediction() {
 // --- 統計計算 ---
 function computeStats(draws, targetMonth) {
   const freq = new Array(44).fill(0);
+  const monthlyFreq = new Array(44).fill(0);
+  const monthlyDraws = draws.filter((_,i) => {
+    return true;
+  });
 
   draws.forEach(draw => draw.forEach(n => freq[n]++));
 
-  // ★ 月別出現頻度（対象月のみ）
-  const monthlyFreq = new Array(44).fill(0);
-  draws.forEach(draw => {
-    if (draw.date) {
-      const m = new Date(draw.date).getMonth() + 1;
-      if (m === targetMonth) {
-        draw.forEach(n => monthlyFreq[n]++);
-      }
-    }
-  });
-
-  // ★ 対象月の出現頻度上位数字（4回以上）
-  const monthlyTopNums = monthlyFreq
-    .map((c, i) => ({ n: i, c }))
-    .slice(1)
-    .filter(x => x.c >= 4)
-    .sort((a, b) => b.c - a.c);
-
-  // ★ 過去2年全体で出現回数が少ない数字（平均の60%未満）を除外リストに
-  const totalDraws = draws.length;
-  const avgFreq = (totalDraws * 6) / 43;
-  const threshold = Math.floor(avgFreq * 0.6); // 平均の60%未満を除外候補
-  const lowFreqNums = freq
-    .map((c, i) => ({ n: i, c }))
-    .slice(1)
-    .filter(x => x.c <= threshold)
-    .map(x => x.n);
-
-  // ★ ボーナス数字の統計
-  const bonusFreq = new Array(44).fill(0);
-  const bonusMonthlyFreq = new Array(44).fill(0);
-  let bonusCount = 0;
-
-  draws.forEach(draw => {
-    if (draw.bonus && draw.bonus >= 1 && draw.bonus <= 43) {
-      bonusFreq[draw.bonus]++;
-      bonusCount++;
-      if (draw.date) {
-        const m = new Date(draw.date).getMonth() + 1;
-        if (m === targetMonth) bonusMonthlyFreq[draw.bonus]++;
-      }
-    }
-  });
-
-  // ボーナス頻出TOP8
-  const bonusTopFreq = bonusFreq
-    .map((c,i) => ({n:i, c})).slice(1)
-    .sort((a,b) => b.c - a.c).slice(0, 8);
-
-  // ボーナス穴場（出現少ないが0ではない）
-  const bonusHidden = bonusFreq
-    .map((c,i) => ({n:i, c})).slice(1)
-    .filter(x => x.c > 0)
-    .sort((a,b) => a.c - b.c).slice(0, 8);
-
-  // 当月ボーナス頻出
-  const bonusMonthlyTop = bonusMonthlyFreq
-    .map((c,i) => ({n:i, c})).slice(1)
-    .filter(x => x.c > 0)
-    .sort((a,b) => b.c - a.c).slice(0, 6);
-
-  // =========================================
-  // ★ 移り変わり分析①：差分（入れ替わり数）
-  // =========================================
-  // 連続する2回の間で「前回と異なる数字の個数」を計算
-  const diffCounts = [];
-  for (let i = 1; i < draws.length; i++) {
-    const prev = new Set(draws[i-1]);
-    const curr = draws[i];
-    const diff = curr.filter(n => !prev.has(n)).length;
-    diffCounts.push(diff);
-  }
-  const avgDiff = diffCounts.length
-    ? Math.round(diffCounts.reduce((a,b)=>a+b,0) / diffCounts.length * 10) / 10
-    : 3;
-  // 直近10回の平均差分
-  const recentDiff = diffCounts.slice(-10).length
-    ? Math.round(diffCounts.slice(-10).reduce((a,b)=>a+b,0) / diffCounts.slice(-10).length * 10) / 10
-    : avgDiff;
-  // 差分パターン分布（何個入れ替わる回が多いか）
-  const diffDist = {};
-  diffCounts.forEach(d => { diffDist[d] = (diffDist[d]||0)+1; });
-  const mostCommonDiff = Object.entries(diffDist).sort((a,b)=>b[1]-a[1])[0]?.[0] || '3';
-
-  // =========================================
-  // ★ 移り変わり分析②：各数字の出現間隔（周期）
-  // =========================================
-  // 各数字について「出現した回のインデックス」を記録し、間隔の平均を計算
-  const appearAt = Array.from({length:44}, ()=>[]);
-  draws.forEach((draw, i) => draw.forEach(n => appearAt[n].push(i)));
-
-  const intervalStats = appearAt.map((idxs, n) => {
-    if (idxs.length < 2) return { n, avgInterval: 999, lastSeen: idxs[0]??-1, waitingFor: 999, onTime: false };
-    const intervals = [];
-    for (let i = 1; i < idxs.length; i++) intervals.push(idxs[i] - idxs[i-1]);
-    const avg = intervals.reduce((a,b)=>a+b,0) / intervals.length;
-    const lastSeen = idxs[idxs.length-1];
-    const waitingFor = draws.length - 1 - lastSeen; // 最後に出てから何回経過したか
-    const onTime = waitingFor >= avg * 0.85; // 平均間隔の85%以上待っていれば「出頃」
-    return { n, avgInterval: Math.round(avg*10)/10, lastSeen, waitingFor, onTime };
-  }).slice(1); // index 0除去
-
-  // 「出頃」数字（平均間隔に近づいている）
-  const duaNums = intervalStats
-    .filter(x => x.onTime && x.avgInterval < 30)
-    .sort((a,b) => (b.waitingFor/b.avgInterval) - (a.waitingFor/a.avgInterval))
-    .slice(0, 15);
-
-  // =========================================
-  // ★ 移り変わり分析③：枯れ数字（直近N回未出現）
-  // =========================================
-  const last20 = new Set(draws.slice(-20).flat().filter(n=>typeof n==='number'));
-  const last30 = new Set(draws.slice(-30).flat().filter(n=>typeof n==='number'));
-  const last50 = new Set(draws.slice(-50).flat().filter(n=>typeof n==='number'));
-
-  const droughtNums = intervalStats
-    .filter(x => x.n >= 1 && !last20.has(x.n) && x.avgInterval < 25)
-    .sort((a,b) => b.waitingFor - a.waitingFor)
-    .slice(0, 10);
-
-  // 直近10回に出た数字（熱い数字）
-  const hotNums = new Set(draws.slice(-10).flat().filter(n=>typeof n==='number'));
-  const hotList = [...hotNums].sort((a,b)=>a-b);
-
-  // =========================================
-  // ★ 最高頻出数字1つ（全体TOP1のみ）
-  // =========================================
-  const allFreqSorted = freq.slice(1).map((c,i)=>({n:i+1,c})).sort((a,b)=>b.c-a.c);
-  const top1Num = allFreqSorted[0]?.n; // 各組に1つだけ入れる
-
-  // =========================================
   // 連続数字ペア
-  // =========================================
   const pairs = {};
   draws.forEach(draw => {
     for (let i = 0; i < draw.length - 1; i++) {
@@ -1117,77 +821,29 @@ function computeStats(draws, targetMonth) {
   });
   const topPairs = Object.entries(pairs).sort((a,b)=>b[1]-a[1]).slice(0,10);
 
-  // 奇偶バランス（詳細）
+  // 奇偶バランス
   let oddEven = {};
   draws.forEach(draw => {
     const odd = draw.filter(n=>n%2===1).length;
     const key = `${odd}奇${6-odd}偶`;
     oddEven[key] = (oddEven[key]||0)+1;
   });
-  // 最頻出の奇偶パターンTOP3
-  const oddEvenTop3 = Object.entries(oddEven)
-    .sort((a,b)=>b[1]-a[1]).slice(0,3)
-    .map(([k,v])=>({ pattern: k, count: v, pct: Math.round(v/draws.length*100) }));
 
-  // 桁数ゾーン分布（1-10, 11-20, 21-30, 31-43）
-  const zoneNames = ['1-10','11-20','21-30','31-43'];
-  const getZone = n => n<=10?0:n<=20?1:n<=30?2:3;
+  // 数字帯（1-10, 11-20, ...）
   let zoneDist = {};
-  let zoneFreq = [0,0,0,0];
   draws.forEach(draw => {
-    const zc = [0,0,0,0];
-    draw.forEach(n => { zc[getZone(n)]++; zoneFreq[getZone(n)]++; });
-    const key = zc.join('-');
+    const zones = draw.map(n=>Math.ceil(n/10));
+    const key = zones.join('');
     zoneDist[key] = (zoneDist[key]||0)+1;
-  });
-
-  // ゾーン分布TOP5
-  const zoneDistTop5 = Object.entries(zoneDist)
-    .sort((a,b)=>b[1]-a[1]).slice(0,5)
-    .map(([k,v])=>({
-      pattern: k,
-      label: k.split('-').map((c,i)=>`${zoneNames[i]}:${c}個`).join(' '),
-      count: v,
-      pct: Math.round(v/draws.length*100)
-    }));
-
-  // ゾーン別頻出TOP3数字
-  const zoneTopNums = [0,1,2,3].map(z => {
-    const lo = z===0?1:z===1?11:z===2?21:31;
-    const hi = z===0?10:z===1?20:z===2?30:43;
-    return {
-      zone: zoneNames[z],
-      top: freq.slice(lo, hi+1)
-        .map((c,i)=>({n:lo+i,c}))
-        .sort((a,b)=>b.c-a.c).slice(0,3)
-    };
   });
 
   return {
     freq: freq.slice(1),
     topPairs,
     oddEven,
-    mostFreq: allFreqSorted.slice(0,12),
+    mostFreq: [...freq.slice(1).map((c,i)=>({n:i+1,c}))].sort((a,b)=>b.c-a.c).slice(0,12),
     leastFreq: [...freq.slice(1).map((c,i)=>({n:i+1,c}))].sort((a,b)=>a.c-b.c).slice(0,12),
     totalDraws: draws.length,
-    monthlyTopNums,
-    lowFreqNums,
-    threshold,
-    bonusTopFreq,
-    bonusHidden,
-    bonusMonthlyTop,
-    bonusCount,
-    oddEvenTop3,
-    zoneDistTop5,
-    zoneTopNums,
-    // ★ 移り変わり分析
-    avgDiff,           // 全体平均入れ替わり数
-    recentDiff,        // 直近10回平均入れ替わり数
-    mostCommonDiff,    // 最頻出入れ替わり数
-    duaNums,           // 出頃数字
-    droughtNums,       // 枯れ数字（長期未出現）
-    hotList,           // 直近10回の熱い数字
-    top1Num,           // 最高頻出数字（1つだけ各組に入れる）
   };
 }
 
@@ -1195,139 +851,42 @@ function buildPrompt(draws, stats, year, month) {
   const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
   const mName = monthNames[month-1];
 
-  // 除外数字（低頻度 + 高頻出TOP3 ※top1だけ残す）
-  const top3Nums = stats.mostFreq.slice(0,3).map(x=>x.n);
-  const top1Num  = stats.top1Num;
-  const excludeHighFreq = top3Nums.filter(n => n !== top1Num);
-  const excludeAll = [...new Set([...stats.lowFreqNums, ...excludeHighFreq])].sort((a,b)=>a-b);
-  const excludeStr = excludeAll.length > 0 ? excludeAll.join(', ') : 'なし';
+  return `あなたはロト6の統計分析の専門家です。以下のデータを分析し、必ずJSON形式のみで回答してください。前置きや説明は不要です。
 
-  // 月別頻出
-  const monthlyTopStr = stats.monthlyTopNums.length > 0
-    ? stats.monthlyTopNums.map(x=>`${x.n}(${x.c}回)`).join(', ')
-    : '特になし';
+## 分析データ
+- 対象回数: ${stats.totalDraws}回
+- 出現頻度上位12数字: ${stats.mostFreq.map(x=>`${x.n}(${x.c}回)`).join(', ')}
+- 出現頻度下位12数字: ${stats.leastFreq.map(x=>`${x.n}(${x.c}回)`).join(', ')}
+- 出現頻度ペアTOP10: ${stats.topPairs.map(([k,v])=>`${k}(${v}回)`).join(', ')}
+- 奇偶パターン: ${Object.entries(stats.oddEven).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${k}:${v}回`).join(', ')}
+- 予測対象月: ${year}年${mName}
 
-  // ボーナス
-  const bonusTopStr    = stats.bonusCount > 0 ? stats.bonusTopFreq.map(x=>`${x.n}(${x.c}回)`).join(', ') : 'データなし';
-  const bonusHiddenStr = stats.bonusCount > 0 ? stats.bonusHidden.map(x=>`${x.n}(${x.c}回)`).join(', ')  : 'データなし';
-  const bonusMonthlyStr= stats.bonusMonthlyTop.length > 0 ? stats.bonusMonthlyTop.map(x=>`${x.n}(${x.c}回)`).join(', ') : '特になし';
-
-  // 奇偶
-  const oddEvenStr   = stats.oddEvenTop3.map(x=>`${x.pattern}(${x.count}回/${x.pct}%)`).join(', ');
-  const topOEPattern = stats.oddEvenTop3[0]?.pattern || '3奇3偶';
-  const topOE2Pattern= stats.oddEvenTop3[1]?.pattern || '4奇2偶';
-
-  // ゾーン
-  const zoneNames  = ['1-10','11-20','21-30','31-43'];
-  const zoneStr    = stats.zoneDistTop5.map(x=>`[${x.label}](${x.count}回/${x.pct}%)`).join('\n  ');
-  const zoneTopStr = stats.zoneTopNums.map(z=>`${z.zone}帯: ${z.top.map(x=>`${x.n}(${x.c}回)`).join(', ')}`).join(' / ');
-  const topZoneArr = stats.zoneDistTop5[0]?.pattern.split('-').map(Number) || [2,2,1,1];
-  const topZone2Arr= stats.zoneDistTop5[1]?.pattern.split('-').map(Number) || [2,1,2,1];
-
-  // ★ 移り変わり分析文字列
-  const duaStr = stats.duaNums.length > 0
-    ? stats.duaNums.map(x=>`${x.n}(平均${x.avgInterval}回間隔/${x.waitingFor}回待ち)`).join(', ')
-    : 'なし';
-  const droughtStr = stats.droughtNums.length > 0
-    ? stats.droughtNums.map(x=>`${x.n}(${x.waitingFor}回未出現/平均${x.avgInterval}回間隔)`).join(', ')
-    : 'なし';
-  const hotStr = stats.hotList.length > 0 ? stats.hotList.join(', ') : 'なし';
-
-  return `あなたはロト6の統計分析の専門家です。以下の統計データに厳密に基づいて予測を行い、JSONのみで回答してください。
-
-## 統計データ（過去${stats.totalDraws}回）
-
-### ★ 移り変わり分析（メイン根拠として使うこと）
-
-【差分パターン】
-- 全体平均入れ替わり数: ${stats.avgDiff}個/回
-- 直近10回の平均: ${stats.recentDiff}個/回
-- 最頻出入れ替わり数: ${stats.mostCommonDiff}個
-→ 直前の当選番号から約${stats.mostCommonDiff}個を入れ替えた組合せを基本に予測すること
-
-【出頃数字】（平均出現間隔に達した、そろそろ出る数字）
-  ${duaStr}
-→ これらを優先して予測に組み込むこと
-
-【枯れ数字】（直近20回以上未出現で、そろそろ出るべき数字）
-  ${droughtStr}
-→ 穴場狙い・2等狙い組に積極的に入れること
-
-【直近10回の熱い数字】（連続出現中の勢いある数字）
-  ${hotStr}
-→ 直近の流れを引き継ぐ組合せに使うこと
-
-### 奇数・偶数バランス（★必ず守ること）
-${oddEvenStr}
-→ 組①②④は「${topOEPattern}」厳守。組③⑤⑥は「${topOE2Pattern}」または「${topOEPattern}」
-
-### 桁数ゾーン分布（★必ず守ること）
-ゾーン定義: 1-10帯/11-20帯/21-30帯/31-43帯
-${zoneStr}
-→ 組①②④は最頻出パターン「${topZoneArr.map((c,i)=>zoneNames[i]+':'+c+'個').join(' ')}」厳守
-→ 組③⑤⑥は2番目パターン「${topZone2Arr.map((c,i)=>zoneNames[i]+':'+c+'個').join(' ')}」を使用
-
-### ゾーン別頻出数字（参考）
-${zoneTopStr}
-
-### 最高頻出数字ルール
-- 全体TOP1の数字「${top1Num}」は全6組それぞれに1個ずつ必ず入れること
-- 全体TOP2・TOP3（${excludeHighFreq.join(',')}）は使用禁止
-
-### 除外数字（低頻度 + 高頻出過多）
-${excludeStr}
-→ 本数字・ボーナスともに絶対使用禁止
-
-### ${mName}の月別頻出数字
-${monthlyTopStr}
-
-### ボーナス数字統計（${stats.bonusCount}件）
-- 全体頻出TOP8: ${bonusTopStr}
-- 穴場TOP8: ${bonusHiddenStr}
-- ${mName}頻出: ${bonusMonthlyStr}
-
-## 6組の役割・制約（厳守）
-
-| 組 | グループ | 役割 | 奇偶 | ゾーン | ボーナス | 主な数字源 |
-|----|---------|------|------|--------|---------|-----------|
-| ① | highProb | 1等本命 | ${topOEPattern} | 最頻出 | null | 出頃数字中心 |
-| ② | highProb | 1等本命 | ${topOEPattern} | 最頻出 | null | 枯れ数字×直近熱い数字 |
-| ③ | highProb | 2等狙い | ${topOE2Pattern} | 2番目 | ボーナス最頻出 | 枯れ数字×出頃数字 |
-| ④ | monthlyPick | 1等本命 | ${topOEPattern} | 最頻出 | null | ${mName}頻出×出頃数字 |
-| ⑤ | monthlyPick | 2等狙い | ${topOEPattern} | 最頻出 | ${mName}ボーナス頻出 | ${mName}頻出×枯れ数字 |
-| ⑥ | monthlyPick | 穴場狙い | ${topOE2Pattern} | 2番目 | 穴場ボーナス | 枯れ数字×穴場 |
-
-## 出力JSON形式（厳守）
+## 出力JSON形式
 {
-  "summary": "200文字。移り変わり傾向・奇偶・ゾーン・ボーナスに言及",
+  "summary": "200文字程度の全体統計サマリー",
   "patterns": [
-    {"name": "パターン名", "desc": "40文字以内"},
-    ... 5つ（移り変わり視点で命名すること）
+    {"name": "パターン名（短く）", "desc": "特徴の説明（40文字以内）"},
+    ... 5つ
   ],
-  "bonusAnalysis": {
-    "topBonus": 整数,
-    "hiddenBonus": 整数,
-    "monthlyBonus": 整数,
-    "comment": "80文字以内"
-  },
   "highProb": [
-    {"role":"1等本命","numbers":[昇順6個],"bonus":null,"oddCount":奇数個数,"zones":[4値],"reason":"60文字以内"},
-    {"role":"1等本命","numbers":[昇順6個],"bonus":null,"oddCount":奇数個数,"zones":[4値],"reason":"60文字以内"},
-    {"role":"2等狙い","numbers":[昇順6個],"bonus":整数,"oddCount":奇数個数,"zones":[4値],"reason":"60文字以内"}
+    {
+      "numbers": [n1,n2,n3,n4,n5,n6],
+      "reason": "選んだ理由（60文字以内）"
+    },
+    ... 3組
   ],
   "monthlyPick": [
-    {"role":"1等本命","numbers":[昇順6個],"bonus":null,"oddCount":奇数個数,"zones":[4値],"reason":"60文字以内"},
-    {"role":"2等狙い","numbers":[昇順6個],"bonus":整数,"oddCount":奇数個数,"zones":[4値],"reason":"60文字以内"},
-    {"role":"穴場狙い","numbers":[昇順6個],"bonus":整数,"oddCount":奇数個数,"zones":[4値],"reason":"60文字以内"}
+    {
+      "numbers": [n1,n2,n3,n4,n5,n6],
+      "reason": "${mName}の傾向に基づく理由（60文字以内）"
+    },
+    ... 3組
   ]
 }
 
-絶対厳守:
-- 除外数字(${excludeStr})は本数字・bonusいずれにも使用禁止
-- 数字「${top1Num}」を全6組に必ず1個含めること
-- 各組で本数字6個に重複なし・昇順。bonusは本数字と重複なし
-- oddCount・zonesは実際に選んだnumbersから算出した正確な値を入れること
-- JSONのみ出力。コードブロック不要`;
+制約:
+- 数字は1〜43の整数のみ、各組で重複なし、昇順で並べること
+- JSONのみ出力、コードブロック不要`;
 }
 
 // --- 表示 ---
@@ -1345,32 +904,12 @@ function renderResults(data, drawCount, year, month) {
     pg.innerHTML += `<div class="pattern-chip"><div class="p-name">${esc(p.name)}</div><div class="p-desc">${esc(p.desc)}</div></div>`;
   });
 
-  // bonus analysis
-  const ba = data.bonusAnalysis;
-  if (ba) {
-    document.getElementById('bonusAnalysisBox').innerHTML = `
-      <div class="bonus-stat-grid">
-        <div class="bonus-stat-item">
-          <div class="bs-label">📌 全体最頻出</div>
-          <div class="ball ball-bonus">${ba.topBonus||'—'}</div>
-        </div>
-        <div class="bonus-stat-item">
-          <div class="bs-label">💎 穴場</div>
-          <div class="ball ball-bonus-hidden">${ba.hiddenBonus||'—'}</div>
-        </div>
-        <div class="bonus-stat-item">
-          <div class="bs-label">📅 当月推奨</div>
-          <div class="ball ball-bonus-month">${ba.monthlyBonus||'—'}</div>
-        </div>
-      </div>
-      <div class="bonus-comment">${esc(ba.comment||'')}</div>`;
-    document.getElementById('bonusSection').style.display = 'block';
-  }
-
   // high prob
   renderSets('highProbSets', data.highProb||[]);
   // monthly
   renderSets('monthlyPickSets', data.monthlyPick||[]);
+  // unseen pattern
+  renderUnseen(data.unseen_candidates || []);
 
   document.getElementById('results').style.display = 'block';
   document.getElementById('btnPdf').style.display = 'inline-block';
@@ -1379,49 +918,44 @@ function renderResults(data, drawCount, year, month) {
 function renderSets(containerId, sets) {
   const container = document.getElementById(containerId);
   container.innerHTML = '';
-  const roleColor = { '1等本命':'var(--green)', '2等狙い':'var(--blue)', '穴場狙い':'var(--orange)' };
-  const zoneNames = ['1-10','11-20','21-30','31-43'];
   sets.forEach((set, i) => {
-    const nums = set.numbers || [];
-    const balls = nums.map(n => {
-      return `<div class="ball ${getBallClass(n)}">${n}</div>`;
+    const balls = (set.numbers||[]).map(n => {
+      const cls = getBallClass(n);
+      return `<div class="ball ${cls}">${n}</div>`;
     }).join('');
-    const bonusBall = set.bonus
-      ? `<div class="bonus-separator">＋</div><div class="ball ball-bonus-pick" title="ボーナス推奨">${set.bonus}</div>`
-      : '';
-
-    // 奇偶バッジ（実計算）
-    const oddCnt  = nums.filter(n=>n%2===1).length;
-    const evenCnt = 6 - oddCnt;
-    const oddBadge = `<span class="stat-badge">${oddCnt}奇${evenCnt}偶</span>`;
-
-    // ゾーンバッジ（実計算 or AIから受け取ったzones）
-    let zoneBadge = '';
-    if (set.zones && set.zones.length === 4) {
-      const zStr = set.zones.map((c,i)=> c>0 ? `${zoneNames[i]}:${c}` : '').filter(Boolean).join(' ');
-      zoneBadge = `<span class="stat-badge">${zStr}</span>`;
-    } else {
-      const zc = [0,0,0,0];
-      nums.forEach(n=>{ zc[n<=10?0:n<=20?1:n<=30?2:3]++; });
-      const zStr = zc.map((c,i)=>c>0?`${zoneNames[i]}:${c}`:'').filter(Boolean).join(' ');
-      zoneBadge = `<span class="stat-badge">${zStr}</span>`;
-    }
-
-    // roleバッジ
-    const role = set.role || '';
-    const roleStyle = roleColor[role] ? `color:${roleColor[role]};border-color:${roleColor[role]}` : '';
-    const roleBadge = role ? `<span class="stat-badge role-badge" style="${roleStyle}">${role}</span>` : '';
-
     container.innerHTML += `
       <div class="prediction-row">
-        <div class="row-left">
-          <div class="row-label">第${i+1}案</div>
-          <div class="row-badges">${roleBadge}${oddBadge}${zoneBadge}</div>
-        </div>
-        <div class="balls">${balls}${bonusBall}</div>
+        <div class="row-label">第${i+1}案</div>
+        <div class="balls">${balls}</div>
         <div class="row-reason">${esc(set.reason||'')}</div>
       </div>`;
   });
+}
+
+// 未出現パターンの表示用ラベル
+function unseenLabel(f) {
+  const [name, v] = f.split(':');
+  const n = Number(v);
+  switch (name) {
+    case 'odd':     return `奇数${n}個`;
+    case 'sum':     return `合計${n}〜${n+9}`;
+    case 'maxDec':  return `同じ十の位に${n}個`;
+    case 'decUsed': return `${n}つの十の位帯に分散`;
+    case 'gap':     return `最大間隔${n}`;
+    case 'carry':   return `前回から${n}個引っ張り`;
+    default:        return f;
+  }
+}
+
+function renderUnseen(cands) {
+  const group = document.getElementById('unseenGroup');
+  if (!cands.length) { group.style.display = 'none'; return; }
+  const sets = cands.map(c => ({
+    numbers: c.numbers,
+    reason: '過去に未出現: ' + (c.hits || []).map(unseenLabel).join(' ／ ')
+  }));
+  renderSets('unseenSets', sets);
+  group.style.display = 'block';
 }
 
 function getBallClass(n) {
@@ -1469,16 +1003,13 @@ function downloadPDF() {
     let html = '';
     rows.forEach(row => {
       const label = row.querySelector('.row-label')?.textContent || '';
-      const mainBalls = Array.from(row.querySelectorAll('.ball:not(.ball-bonus-pick)')).map(b => b.textContent.trim());
-      const bonusBallEl = row.querySelector('.ball-bonus-pick');
-      const bonusNum = bonusBallEl ? bonusBallEl.textContent.trim() : null;
+      const balls = Array.from(row.querySelectorAll('.ball')).map(b => b.textContent.trim());
       const reason = row.querySelector('.row-reason')?.textContent || '';
       html += `
         <div style="margin:12px 0; padding:12px; border:1px solid #ddd; border-radius:8px; background:#fafafa;">
           <div style="font-weight:bold; color:#555; font-size:12px; margin-bottom:6px;">${label}</div>
-          <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px; flex-wrap:wrap;">
-            ${mainBalls.map(n => `<span style="display:inline-block; width:32px; height:32px; line-height:32px; text-align:center; border-radius:50%; background:#1a3a5c; color:#fff; font-weight:bold; font-size:14px;">${n}</span>`).join('')}
-            ${bonusNum ? `<span style="color:#888; font-size:14px; margin:0 2px;">＋</span><span style="display:inline-block; width:32px; height:32px; line-height:32px; text-align:center; border-radius:50%; background:#ad1457; color:#fff; font-weight:bold; font-size:14px;" title="ボーナス推奨">${bonusNum}</span>` : ''}
+          <div style="display:flex; gap:8px; margin-bottom:6px;">
+            ${balls.map(n => `<span style="display:inline-block; width:32px; height:32px; line-height:32px; text-align:center; border-radius:50%; background:#1a3a5c; color:#fff; font-weight:bold; font-size:14px;">${n}</span>`).join('')}
           </div>
           <div style="font-size:12px; color:#666;">${reason}</div>
         </div>`;
@@ -1514,6 +1045,9 @@ function downloadPDF() {
 
   <h2 style="color:#1a4a8c; font-size:15px; border-left:4px solid #1a4a8c; padding-left:10px; margin-top:24px;">当月頻出予測</h2>
   ${collectSets('monthlyPickSets')}
+
+  ${document.getElementById('unseenGroup').style.display !== 'none' ? `<h2 style="color:#8B6914; font-size:15px; border-left:4px solid #8B6914; padding-left:10px; margin-top:24px;">未出現パターン予測</h2>
+  ${collectSets('unseenSets')}` : ''}
 
   <p style="text-align:center; color:#aaa; font-size:11px; margin-top:30px;">※本ツールは統計分析に基づく参考情報です。当選を保証するものではありません。</p>
 </body>
